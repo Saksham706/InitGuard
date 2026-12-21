@@ -1,0 +1,21 @@
+# Local scan logs (machine-specific)
+initguard.log
+*.log
+
+# Build / temporary artifacts
+*.pdb
+*.obj
+*.tmp
+*.bak
+
+# IDE / editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
