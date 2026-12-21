@@ -219,8 +219,90 @@ Add these scripts in your project's `package.json`:
 
 ## 3. Set Up GitHub Branch Ruleset (`Protect Main`)
 
-Do this on every GitHub repo so no one (and no compromised token) can force-push or bypass the `Antivirus Guard` check:
+Do this on every GitHub repo so no one (and no compromised token) can force-push or bypass the `Antivirus Guard` check.
 
+### Option A: Quick Import Using JSON (Recommended)
+1. Save one of the JSON blocks below as `protect-main.json`.
+2. Open your repository on GitHub -> **Settings** -> **Rules** -> **Rulesets** -> **New ruleset** -> **Import a ruleset**.
+3. Upload `protect-main.json` and click **Create**.
+
+#### For Solo Repos (`protect-main-solo.json`)
+Blocks branch deletion and force-pushes while letting you push normal commits directly to your default branch (and `Antivirus Guard` runs automatically on every push):
+```json
+{
+  "name": "Protect Main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "~DEFAULT_BRANCH"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "non_fast_forward"
+    }
+  ],
+  "bypass_actors": []
+}
+```
+
+#### For Team Repos (`protect-main-team.json`)
+Blocks branch deletion and force-pushes, requires a Pull Request (with 1 approval), and requires the **`Antivirus Guard`** CI check to pass before merging:
+```json
+{
+  "name": "Protect Main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "~DEFAULT_BRANCH"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "non_fast_forward"
+    },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "Antivirus Guard"
+          }
+        ]
+      }
+    }
+  ],
+  "bypass_actors": []
+}
+```
+
+### Option B: Manual Setup in GitHub UI
 1. Open your repository on GitHub -> **Settings** -> **Rules** -> **Rulesets** -> **New ruleset** -> **New branch ruleset**.
 2. **Ruleset Name:** `Protect Main`
 3. **Enforcement status:** Change from `Disabled` to **`Active`**.
@@ -228,8 +310,8 @@ Do this on every GitHub repo so no one (and no compromised token) can force-push
 5. **Branch rules — check these boxes:**
    - [x] **Restrict deletions** (blocks deleting `main`)
    - [x] **Block force pushes** (blocks rewriting history on `main`)
-   - [x] **Require status checks to pass** -> Click **+ Add checks** -> search and select **`Antivirus Guard`**
-   - [x] **Require a pull request before merging** *(recommended if multiple people collaborate on the repo)*
+   - [x] *(Team repos)* **Require a pull request before merging**
+   - [x] *(Team / PR repos)* **Require status checks to pass** -> Click **+ Add checks** -> search and select **`Antivirus Guard`**
 6. Scroll to the bottom and click **Create** (or **Save changes**).
 
 ---
